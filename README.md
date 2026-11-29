@@ -32,7 +32,7 @@ How to use it is in **Help** inside WittyMediaServer: see Game PCs.
 
 ## How to get it
 
-Adding [WittyCouch](https://github.com/wittywilla/WittyCouch) from the module store brings it: **Settings → Modules**, then **Browse the store**. **Settings → Modules** then lists it under **Installed separately**. That needs WittyMediaServer 0.9.0-alpha or later, as this version carries module API 6, and works with nothing older. The range it fits is in `module.json`: 0.9.0-alpha through 0.9.x.
+Adding [WittyCouch](https://github.com/wittywilla/WittyCouch) from the module store brings it: **Settings → Module store**, then **Browse**. The **Installed** tab then lists it. This version carries module API 6 and is for 0.9 servers. The range it fits is in `module.json`: 0.9.0-alpha through 0.9.x. Servers 0.8.x keep the 0.4.x line.
 
 Every release carries `wittycouch-host-<version>-source.tar.gz` beside its programs, with this program and every dependency at its exact commit, listed in `third_party/COMMITS.txt`. It builds with no network.
 
@@ -48,7 +48,7 @@ A PC running Sunshine to connect to. The programs need nothing installed: Linux 
 | Linux x64 | Has taken real streams from a real Sunshine, in both the static and the glibc build |
 | Linux arm64 | Built, and run with `--version` under emulation only |
 | macOS (Intel, Apple silicon) | Only built by the release workflow, and that has not run yet. It has never been run |
-| FreeBSD | **No build.** On FreeBSD the store says so in place of **Add**, and WittyCouch's streaming isn't available |
+| FreeBSD | **No build.** On FreeBSD the store says so in place of **Install**, and WittyCouch's streaming isn't available |
 | 32-bit Linux, Windows on arm64 | No build |
 
 ## Building and testing
@@ -78,7 +78,7 @@ Two CMake options, for building some other way. `-DUSE_MBEDTLS=OFF` links the sy
 
 [`.github/workflows/release.yml`](.github/workflows/release.yml) builds all of them on every push, and publishes a release for a `v*` tag.
 
-**Working on a Mac?** Start with WittyMediaServer's [MAC-START-HERE.md](https://github.com/wittywilla/WittyMediaServer/blob/v0.8.1-alpha/MAC-START-HERE.md): what to install, what to clone, and every Mac task in order: this repository's is item 7.3 (#9).
+**Working on a Mac?** Start with WittyMediaServer's [MAC-START-HERE.md](https://github.com/wittywilla/WittyMediaServer/blob/v0.9.0-alpha/MAC-START-HERE.md): what to install, what to clone, and every Mac task in order: this repository's is item 7.3 (#9).
 
 ## Licence
 
