@@ -32,7 +32,7 @@ How to use it is in **Help** inside WittyMediaServer: see Game PCs.
 
 ## How to get it
 
-Adding [WittyCouch](https://github.com/wittywilla/WittyCouch) from the module store brings it: **Settings → Modules**, then **Browse the store**. **Settings → Modules** then lists it under **Installed separately**. That needs WittyMediaServer 0.8.0-alpha or later, as this version carries module API 5, and works with nothing older. The range it fits is in `module.json`: 0.8.0-alpha through 0.8.x.
+Adding [WittyCouch](https://github.com/wittywilla/WittyCouch) from the module store brings it: **Settings → Modules**, then **Browse the store**. **Settings → Modules** then lists it under **Installed separately**. That needs WittyMediaServer 0.9.0-alpha or later, as this version carries module API 6, and works with nothing older. The range it fits is in `module.json`: 0.9.0-alpha through 0.9.x.
 
 Every release carries `wittycouch-host-<version>-source.tar.gz` beside its programs, with this program and every dependency at its exact commit, listed in `third_party/COMMITS.txt`. It builds with no network.
 
@@ -98,12 +98,13 @@ Mbed TLS's own third-party code (Everest, p256-m) isn't used: this program's set
 
 It's a separate program. WittyMediaServer, WittyCouch and its browser client are AGPL-3.0-or-later and don't contain or link any of this. They only exchange the messages in [PROTOCOL.md](PROTOCOL.md), which anyone can implement.
 
+
 <!-- module-kit -->
 ## Releasing
 
 A version tag builds a program for every platform, signs the checksum list, and publishes a release that servers can install.
 
-Versions move in small steps as work lands. `go run github.com/wittywilla/wittymodule/cmd/wittymodule@v0.5.4 bump .` raises it
+Versions move in small steps as work lands. `go run github.com/wittywilla/wittymodule/cmd/wittymodule@v0.6.0 bump .` raises it
 everywhere it is written (add `-part minor` for a bigger step). A bump isn't a release: nothing is
 tagged or published until you tag it. CI fails when code changed since the last tag and the version
 didn't, because tags never move.
@@ -117,7 +118,7 @@ To release:
 
 To take a version back, run the *withdraw* workflow from the *Actions* tab. It adds the version to a signed list on the release tagged `withdrawals`, which servers read.
 
-Licensed under AGPL-3.0-or-later, with Moonlight-derived parts under GPL-3.0: see [LICENSE](LICENSE), [LICENSE.GPL-3.0](LICENSE.GPL-3.0) and [NOTICE](NOTICE).
+Licensed under AGPL-3.0-or-later: see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 <!-- /module-kit -->
 
 ## Legal

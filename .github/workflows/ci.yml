@@ -30,14 +30,14 @@ jobs:
           [ -z "$bad" ] || { echo "Not executable in git. Run git update-index --chmod=+x on:"; echo "$bad"; exit 1; }
       # The newest patch release: every Go patch fixes security problems in the
       # standard library that programs ship with.
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
           go-version: "1.27.x"
           check-latest: true
           cache: false
       - name: The manifest
-        run: go run github.com/wittywilla/wittymodule/cmd/wittymodule@v0.5.4 check .
+        run: go run github.com/wittywilla/wittymodule/cmd/wittymodule@v0.6.0 check .
       # Tags never move, so a change that keeps the last tag's version could never reach
       # anyone under its own number. Documentation doesn't count.
       - name: Changed since the last tag means a new version
-        run: go run github.com/wittywilla/wittymodule/cmd/wittymodule@v0.5.4 needs-bump .
+        run: go run github.com/wittywilla/wittymodule/cmd/wittymodule@v0.6.0 needs-bump .
