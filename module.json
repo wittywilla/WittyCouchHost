@@ -1,14 +1,15 @@
 {
   "id": "wittycouchhost",
   "name": "WittyCouch Host",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "repo": "wittywilla/WittyCouchHost",
   "license": "AGPL-3.0-or-later",
   "delivery": "program",
   "entry": "wittycouch-host",
-  "api": 5,
-  "minServer": "0.8.0-alpha",
-  "maxServer": "0.8.x",
+  "api": 6,
+  "minServer": "0.9.0-alpha",
+  "maxServer": "0.9.x",
+  "status": "stable",
   "group": "games",
   "summary": "The separate AGPL-3.0 program (with GPL-3.0 Moonlight parts) that carries WittyCouch's game streams, built on Moonlight's code."
 }
