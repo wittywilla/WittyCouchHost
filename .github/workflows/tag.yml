@@ -88,7 +88,7 @@ jobs:
           if at cmd/wittymediaserver/main.go >/dev/null; then
             says cmd/wittymediaserver/main.go "$(at cmd/wittymediaserver/main.go | sed -n 's/^var version = "\(.*\)"/\1/p')"; found=1
           fi
-          if at CMakeLists.txt >/dev/null && at CMakeLists.txt | grep -q 'VERSION [0-9]'; then
+          if at CMakeLists.txt >/dev/null && at CMakeLists.txt | grep -q 'project([^)]*VERSION [0-9]'; then
             says CMakeLists.txt "$(at CMakeLists.txt | sed -n 's/.*project([^)]*VERSION \([0-9][0-9.]*\).*/\1/p' | head -1)"; found=1
           fi
           if at apple/project.yml >/dev/null; then
