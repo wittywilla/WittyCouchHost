@@ -2,7 +2,7 @@
 name: ci
 on:
   push:
-    branches: [main]
+    branches: [testing, nightly, alpha]
   pull_request:
   workflow_dispatch:
 
