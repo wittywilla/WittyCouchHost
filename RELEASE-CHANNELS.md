@@ -1,4 +1,4 @@
-# Release channels: alpha, beta and stable
+# Release channels: testing, nightly and alpha
 
 This is the next major project plan, as of 2026-12-09. It covers the WittyCouchHost module, alongside WittyMediaServer, its apps,
 WittyPlay, the website and every module. Read it before you make a branch, a release or a version.
@@ -9,18 +9,23 @@ WittyPlay, the website and every module. Read it before you make a branch, a rel
 - Every project is in **alpha**. None is ready to be recommended as a beta yet; getting there is the goal.
 - The plan below starts after WittyMediaServer's next release, 0.9.5-alpha. Until then, nothing here changes.
 
-## The three branches
+## The branches
 
-Every repository ends up with exactly three long-lived branches:
+Every repository has the same five long-lived branches. Work moves one way: **testing, then nightly, then alpha**.
 
-| Branch | What it is | When it moves | WittyCouchHost versions |
+| Branch | What it is | How changes arrive | Versions |
 |---|---|---|---|
-| `alpha` | Where all work lands. Builds every night. | Every merged pull request | 0.5.1-alpha, 0.5.2-alpha |
-| `beta` | Ready to recommend to testers | When an alpha is promoted | 0.5.1-beta |
-| `master` | Stable | Only at a stable release | 0.5.1 |
+| `testing` | Where new features land first | Feature pull requests, squash-merged (one commit each) | not released |
+| `nightly` | Nightly builds come from here | A promotion pull request from `testing`, and nothing else | not released; builds are rolling and never get a `v*` tag |
+| `alpha` | Features that proved stable on nightly. **The default branch.** Releases are tagged here | A promotion pull request from `nightly`, and nothing else | 0.5.1-alpha, 0.5.2-alpha |
+| `beta` | Reserved, blank (a README only) | nothing yet | none yet |
+| `stable` | Reserved, blank (a README only) | nothing yet | none yet |
 
-- The default branch is `main` now. Whether it's renamed `master` to match WittyMediaServer is still to be decided; until then, read `master` in this file as this repository's stable branch.
-- Pull requests go to `alpha`. Release tags are `v0.5.1-alpha`, `v0.5.1-beta` or `v0.5.1`, made only by the Release workflow (`tag.yml`) with `branch` set to `alpha`, `beta` or `master`.
+- **Feature pull requests go to `testing`**, never to `alpha`. Make a short-lived branch, open the pull request, and GitHub deletes the branch when it merges.
+- **Promotions** (`testing` to `nightly`, then `nightly` to `alpha`) are pull requests merged with a merge commit, not squashed: squashing rewrites the commits, so the next promotion would show the same changes again. `testing` itself stays a straight line, one commit per feature.
+- Direct pushes, force-pushes and deleting any of the five are refused by the repository's rules.
+- Release tags are `v<version>-alpha` and are made only by the Release workflow (`tag.yml`) with `branch` set to `alpha`. `beta` and `stable` will be used once a release has been promoted that far; until then nothing is released as beta or stable.
+- Until 0.9.5-alpha is released, the work branch is still `v0.9.0-alpha` (the tag of the same name is a different thing). It is renamed `alpha` then, and `testing` and `nightly` are made from it.
 
 ## This module
 
@@ -28,23 +33,18 @@ Every repository ends up with exactly three long-lived branches:
 - The catalogue lists WittyCouchHost once per channel, so a server on alpha gets its alpha builds and a server on stable
   gets only stable ones.
 
-## Clearing out old branches
+## Old branches
 
-After that release, in this repository:
-
-1. Delete every branch already merged into `alpha` or `master`.
-2. Keep branches with an open pull request.
-3. List the remaining unmerged branches, and delete them only once that's agreed. Deleting them loses work.
+On 2026-12-15 every branch already merged was deleted, and so were unmerged branches older than 7 days (a backup of each repository, with every deleted branch and its last commit, is kept; the record is `docs/plans/repo-cleanup/REPO-CLEANUP.md` in WittyMediaServer). Apart from the five branches above, keep none: a branch lives until its pull request merges.
 
 ## Nightly builds
 
-- `alpha` builds each night, from the scheduled workflow the WittyModule kit provides.
-- Nightlies go to one rolling **nightly** pre-release. They never push a `v*` tag: only the Release workflow does
-  that.
+- Nightly builds come from the `nightly` branch. `nightly.yml` (from the WittyModule kit) starts the repository's checks on it every night, and every push to `nightly` runs them too.
+- The nightly run checks only for now. A rolling **nightly** pre-release with built packages comes once the release build can run without a version tag. Nightlies never push a `v*` tag: only the Release workflow does that.
 
 ## Rules that still apply
 
-- Releases, merges and pushes to `beta` or `master` need an explicit go-ahead.
+- Releases, promotions to `alpha` and anything to `beta` or `stable` need an explicit go-ahead.
 - No backwards compatibility in alpha: move, don't copy, and update everything that uses the old way.
 - Never name copyrighted media in issues, pull requests, commits, docs or code, and never commit screenshots
   of it.
