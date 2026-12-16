@@ -1,0 +1,42 @@
+name: Something's broken
+description: WittyCouchHost isn't working as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are for things that are broken. **Ideas and questions go in [Discussions](https://github.com/wittywilla/WittyMediaServer/discussions)**. **Security problems go through [private reporting](https://github.com/wittywilla/WittyCouchHost/security/advisories/new)**, never here.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What you did, and what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+  - type: input
+    id: version
+    attributes:
+      label: Version of WittyCouchHost
+      description: Shown in the server under Settings → Modules, or in the app's About page.
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: WittyMediaServer version and system
+      placeholder: 0.9.4-alpha on Windows, Linux, macOS, FreeBSD or Docker
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: A sanitised support bundle from Settings → WittyLog, or the lines from around the time it happened.

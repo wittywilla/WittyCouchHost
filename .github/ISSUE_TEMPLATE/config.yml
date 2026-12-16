@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ideas and feature requests
+    url: https://github.com/wittywilla/WittyMediaServer/discussions/categories/ideas
+    about: Suggest something new or upvote what is planned.
+  - name: Questions and help
+    url: https://github.com/wittywilla/WittyMediaServer/discussions/categories/q-a
+    about: Setting up, using it, or "is this a bug?".
+  - name: A security problem
+    url: https://github.com/wittywilla/WittyCouchHost/security/advisories/new
+    about: Report it privately, never in a public issue.
