@@ -688,8 +688,8 @@ fn parse_opus_params(p: &[u8], channels: u32) -> Result<OpusConfig, i32> {
         coupled_streams: digit(1, -2)?,
         ..OpusConfig::default()
     };
-    for i in 0..channels as usize {
-        o.mapping[i] = digit(2 + i, -3)? as u8;
+    for (i, m) in o.mapping.iter_mut().take(channels as usize).enumerate() {
+        *m = digit(2 + i, -3)? as u8;
     }
     Ok(o)
 }
