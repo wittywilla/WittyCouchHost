@@ -1,0 +1,34 @@
+# Written by hand: module-kit leaves this alone, as this program isn't built with Go. Format, lints and
+# tests on every system the program runs on. (ci.yml keeps the manifest checks.)
+name: rust
+on:
+  push:
+    branches: [testing, nightly, alpha, rust-0.10]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust, at least the version Cargo.toml asks for
+        run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy && rustup default stable
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lints
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --locked

@@ -8,51 +8,38 @@ on:
     tags: ['v*']
 permissions:
   contents: read
-env:
-  # Linux releases are built on Alpine, for a static file that runs on any Linux. This is a tag's
-  # image for every architecture, pinned.
-  ALPINE: alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { target: windows-x64, runner: ubuntu-24.04 }
-          - { target: linux-x64, runner: ubuntu-24.04 }
-          - { target: linux-arm64, runner: ubuntu-24.04-arm }
-          - { target: macos-x64, runner: macos-15-intel }
-          - { target: macos-arm64, runner: macos-15 }
+          - { target: windows-x64, runner: windows-2025, triple: x86_64-pc-windows-msvc, ext: .exe }
+          - { target: linux-x64, runner: ubuntu-24.04, triple: x86_64-unknown-linux-musl, ext: "" }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm, triple: aarch64-unknown-linux-musl, ext: "" }
+          - { target: macos-x64, runner: macos-15-intel, triple: x86_64-apple-darwin, ext: "" }
+          - { target: macos-arm64, runner: macos-15, triple: aarch64-apple-darwin, ext: "" }
     runs-on: ${{ matrix.runner }}
     env:
       TARGET: ${{ matrix.target }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build for Linux, on Alpine
+      - name: Rust, with the standard library of the target
+        run: rustup toolchain install stable --profile minimal --target ${{ matrix.triple }} && rustup default stable
+      - name: Static musl needs its tools on Linux
         if: startsWith(matrix.target, 'linux-')
-        run: |
-          docker run --rm -v "$PWD:/src" -w /src -e TARGET -e OWNER="$(id -u):$(id -g)" "$ALPINE" sh -ec '
-            apk add --no-cache build-base cmake linux-headers git
-            git config --global --add safe.directory "*"
-            sh scripts/build.sh "$TARGET"
-            chown -R "$OWNER" build dist third_party
-          '
-      - name: Cross-compile for Windows
-        if: matrix.target == 'windows-x64'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends g++-mingw-w64-x86-64
-          sh scripts/build.sh "$TARGET"
-      - name: Build for macOS
-        if: startsWith(matrix.target, 'macos-')
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
+      - name: Build
         run: sh scripts/build.sh "$TARGET"
       - name: It has to run, and say what it is
-        if: matrix.target != 'windows-x64'
         run: |
           want="$(sed -n 's/.*"version": *"\(.*\)".*/\1/p' module.json | head -1)"
-          got="$("dist/wittycouch-host-$TARGET" --version)"
+          got="$("dist/wittycouch-host-$TARGET${{ matrix.ext }}" --version)"
           echo "$got"
           case "$got" in "wittycouch-host $want protocol "*) ;; *) echo "module.json says $want"; exit 1 ;; esac
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -61,34 +48,17 @@ jobs:
           path: dist/wittycouch-host-${{ matrix.target }}*
           if-no-files-found: error
 
-  # The Windows build is cross-compiled, so it's run here, on Windows, by itself with no DLLs next to it.
-  run-on-windows:
-    needs: build
-    runs-on: windows-2025
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: windows-x64
-          path: ${{ runner.temp }}\windows-x64
-      - name: It has to run, and say what it is
-        shell: pwsh
-        run: |
-          $want = (Get-Content module.json -Raw | ConvertFrom-Json).version
-          $got = & "$env:RUNNER_TEMP\windows-x64\wittycouch-host-windows-x64.exe" --version
-          Write-Output $got
-          if ($LASTEXITCODE -ne 0 -or -not $got.StartsWith("wittycouch-host $want protocol ")) { Write-Output "module.json says $want"; exit 1 }
-
   # Everything a binary was built from, and proof that it's enough: this builds from the archive
-  # alone, where there's no git folder for anything to be fetched with.
+  # alone, with no network for cargo to fetch anything with.
   source:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl && rustup default stable
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
       - name: Make the source archive
         run: |
           ver="$(sed -n 's/.*"version": *"\(.*\)".*/\1/p' module.json | head -1)"
@@ -110,7 +80,7 @@ jobs:
   # The programs as a module: the file a server installs for each system, and the checksum list.
   pack:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, run-on-windows, source]
+    needs: [build, source]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
