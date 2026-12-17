@@ -37,13 +37,13 @@ No games come with it. How to use it is in **Help** inside WittyMediaServer: see
 
 ## How to get it
 
-Adding [WittyCouch](https://github.com/wittywilla/WittyCouch) from the module store brings it: **Settings → Module store**, then **Browse**. The **Installed** tab then lists it. The range of servers it fits is in `module.json`.
+It comes inside [WittyCouch](https://github.com/wittywilla/WittyCouch) (and WittyRigs): they link the `wittycouch_host` library, so there is nothing to install on its own. Add WittyCouch from the module store: **Settings → Module store**, then **Browse**.
 
-Every release carries `wittycouch-host-<version>-source.tar.gz` beside its programs, with this program and the source of every crate it uses. It builds with no network.
+The `wittycouch-host` program in `crates/wittycouch-host` is a small stdio front end to the same library, for testing by hand.
 
 ## What it needs
 
-A host PC to connect to. The programs need nothing installed: Linux releases are static with musl, Windows needs only DLLs that are part of Windows, and macOS builds link only what's part of macOS.
+A host PC to connect to. Nothing else: the library is pure Rust, with no C code to build.
 
 ## Platforms
 

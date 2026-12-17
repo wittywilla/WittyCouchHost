@@ -60,7 +60,7 @@ single-threaded runtime.
 | CHO-022 | Source archive | `scripts/source-archive.sh` vendors every crate with `cargo vendor`; the release workflow builds from the archive offline. The vendoring and the offline build were tried by hand; the script itself needs GNU tar and was not run on this Mac | partial |
 | CHO-023 | Windows threads for the crypto library | Gone: nothing is left to wrap | done (removed) |
 | CHO-024 | CI, release, tag and withdraw workflows | `rust.yml` (fmt, clippy, test on ubuntu, macos, windows) is new; `release.yml` builds with cargo; `ci.yml`, `tag.yml`, `withdraw.yml`, `nightly.yml` are untouched. **No workflow has run** | partial |
-| CHO-025 | Module manifest | `module.json` and `sdui.json` are unchanged: the manifest is for the parent to decide | not touched |
+| CHO-025 | Module manifest | Dropped on purpose: WittyCouchHost is no longer a module. WittyCouch and WittyRigs link `wittycouch_host` as a library (pinned by revision), so there is no separate program to install, theme or release. `module.json`, `integration.json`, `sdui.json` and the module-store workflows (ci, tag, nightly, withdraw, release) are removed; `rust.yml` checks it on three systems | done (removed) |
 
 Other proofs behind the rows:
 

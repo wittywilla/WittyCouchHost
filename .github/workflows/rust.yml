@@ -1,5 +1,5 @@
-# Written by hand: module-kit leaves this alone, as this program isn't built with Go. Format, lints and
-# tests on every system the program runs on. (ci.yml keeps the manifest checks.)
+# Format, lints and
+# tests on every system the library runs on.
 name: rust
 on:
   push:
