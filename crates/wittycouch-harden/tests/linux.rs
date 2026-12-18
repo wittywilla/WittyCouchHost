@@ -15,14 +15,16 @@ fn field(text: &str, name: &str) -> String {
         .to_owned()
 }
 
-/// What a hardened process reports. The files it reads are opened before it gives anything up
+/// What a hardened process reports. No new privileges is a thread's own (a thread started later has it
+/// too), so the thread that hardens is the one asked.
+/// The files it reads are opened before it gives anything up
 /// (it will not be allowed to open another).
 #[test]
 fn hardened_child() {
     if std::env::var_os(CHILD).is_none() {
         return;
     }
-    let mut status = std::fs::File::open("/proc/self/status").unwrap();
+    let mut status = std::fs::File::open("/proc/thread-self/status").unwrap();
     let mut limits = std::fs::File::open("/proc/self/limits").unwrap();
     wittycouch_harden::apply();
     let (mut s, mut l) = (String::new(), String::new());
