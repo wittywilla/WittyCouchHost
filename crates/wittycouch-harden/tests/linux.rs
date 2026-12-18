@@ -31,11 +31,17 @@ fn hardened_child() {
     println!("HARDEN no_new_privs={}", field(&s, "NoNewPrivs:"));
     println!(
         "HARDEN core={}",
-        field(&l, "Max core file size").split_whitespace().next().unwrap_or("")
+        field(&l, "Max core file size")
+            .split_whitespace()
+            .next()
+            .unwrap_or("")
     );
     println!(
         "HARDEN fsize={}",
-        field(&l, "Max file size").split_whitespace().next().unwrap_or("")
+        field(&l, "Max file size")
+            .split_whitespace()
+            .next()
+            .unwrap_or("")
     );
     println!(
         "HARDEN pdeathsig={:?}",
@@ -54,17 +60,29 @@ fn the_program_gives_up_what_it_says_it_does() {
         return;
     }
     let out = Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", "hardened_child", "--nocapture", "--test-threads=1"])
+        .args([
+            "--exact",
+            "hardened_child",
+            "--nocapture",
+            "--test-threads=1",
+        ])
         .env(CHILD, "1")
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let text = String::from_utf8_lossy(&out.stdout).replace("HARDEN ", "\n");
     let get = |k: &str| field(&text, &format!("{k}="));
     assert_eq!(get("no_new_privs"), "1", "{text}");
     assert_eq!(get("core"), "0", "no core file");
     assert_eq!(get("fsize"), "0", "no file of any size");
-    assert!(get("pdeathsig").contains("KILL") || get("pdeathsig").contains('9'), "dies with its parent: {text}");
+    assert!(
+        get("pdeathsig").contains("KILL") || get("pdeathsig").contains('9'),
+        "dies with its parent: {text}"
+    );
     // With Landlock in the kernel, no file can be opened any more.
     let lsm = std::fs::read_to_string("/sys/kernel/security/lsm").unwrap_or_default();
     if lsm.split(',').any(|m| m.trim() == "landlock") {

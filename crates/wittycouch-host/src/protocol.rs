@@ -267,20 +267,52 @@ mod tests {
     fn events_are_told_exactly() {
         use crate::config::Stage;
         use crate::stream::Event;
-        assert_eq!(event_json(&Event::Started).as_deref(), Some("{\"type\":\"started\"}"));
-        assert_eq!(event_json(&Event::PoorStatus(true)).as_deref(), Some("{\"type\":\"status\",\"poor\":true}"));
-        assert_eq!(event_json(&Event::PoorStatus(false)).as_deref(), Some("{\"type\":\"status\",\"poor\":false}"));
-        assert_eq!(event_json(&Event::Terminated { reason: -100 }).as_deref(), Some("{\"type\":\"terminated\",\"code\":-100}"));
         assert_eq!(
-            event_json(&Event::Failed { stage: Stage::RtspHandshake, code: 404 }).as_deref(),
+            event_json(&Event::Started).as_deref(),
+            Some("{\"type\":\"started\"}")
+        );
+        assert_eq!(
+            event_json(&Event::PoorStatus(true)).as_deref(),
+            Some("{\"type\":\"status\",\"poor\":true}")
+        );
+        assert_eq!(
+            event_json(&Event::PoorStatus(false)).as_deref(),
+            Some("{\"type\":\"status\",\"poor\":false}")
+        );
+        assert_eq!(
+            event_json(&Event::Terminated { reason: -100 }).as_deref(),
+            Some("{\"type\":\"terminated\",\"code\":-100}")
+        );
+        assert_eq!(
+            event_json(&Event::Failed {
+                stage: Stage::RtspHandshake,
+                code: 404
+            })
+            .as_deref(),
             Some("{\"type\":\"failed\",\"stage\":\"RTSP handshake\",\"code\":404}")
         );
         assert_eq!(
-            event_json(&Event::VideoSetup { format: 1, width: 1920, height: 1080, fps: 60 }).as_deref(),
+            event_json(&Event::VideoSetup {
+                format: 1,
+                width: 1920,
+                height: 1080,
+                fps: 60
+            })
+            .as_deref(),
             Some("{\"type\":\"video\",\"format\":1,\"width\":1920,\"height\":1080,\"fps\":60}")
         );
-        assert_eq!(hello_json("1.2.3"), "{\"type\":\"hello\",\"version\":\"1.2.3\",\"protocol\":1}");
+        assert_eq!(
+            hello_json("1.2.3"),
+            "{\"type\":\"hello\",\"version\":\"1.2.3\",\"protocol\":1}"
+        );
         // Media and rumble go out as messages of their own, not as events.
-        assert_eq!(event_json(&Event::Rumble { controller: 0, low: 1, high: 2 }), None);
+        assert_eq!(
+            event_json(&Event::Rumble {
+                controller: 0,
+                low: 1,
+                high: 2
+            }),
+            None
+        );
     }
 }

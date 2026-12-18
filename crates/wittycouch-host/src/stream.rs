@@ -752,8 +752,16 @@ mod loss_tests {
     #[test]
     fn a_poor_connection_is_told_once_and_so_is_its_recovery() {
         let clean = vec![(10, 10); 30];
-        assert_eq!(play(&clean), Vec::<bool>::new(), "a clean stream says nothing");
-        assert_eq!(play(&vec![(10, 9); 30]), Vec::<bool>::new(), "a tenth lost is not worth a word");
+        assert_eq!(
+            play(&clean),
+            Vec::<bool>::new(),
+            "a clean stream says nothing"
+        );
+        assert_eq!(
+            play(&vec![(10, 9); 30]),
+            Vec::<bool>::new(),
+            "a tenth lost is not worth a word"
+        );
         let mut bad = vec![(10, 10); 6];
         bad.extend(vec![(10, 3); 12]);
         assert_eq!(play(&bad), [true], "poor, once");

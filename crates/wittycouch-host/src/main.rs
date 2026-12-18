@@ -3,7 +3,6 @@
 //! protocol of PROTOCOL.md. A Start message, then frames out and input in,
 //! until stdin closes.
 
-
 use std::process::ExitCode;
 use std::sync::Arc;
 

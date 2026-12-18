@@ -4,7 +4,8 @@
 
 /// The system shows no box for a critical error, a crash (the program just ends) or a file it
 /// cannot open.
-pub(crate) const ERROR_MODE: u32 = SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX;
+pub(crate) const ERROR_MODE: u32 =
+    SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX;
 const SEM_FAILCRITICALERRORS: u32 = 0x0001;
 const SEM_NOGPFAULTERRORBOX: u32 = 0x0002;
 const SEM_NOOPENFILEERRORBOX: u32 = 0x8000;
@@ -40,6 +41,9 @@ mod tests {
     fn a_crash_shows_no_box_and_libraries_come_from_the_system_only() {
         super::super::apply();
         assert_eq!(GetErrorMode() & ERROR_MODE, ERROR_MODE);
-        assert!(set_default_dll_directories(), "the system refused the library folders");
+        assert!(
+            set_default_dll_directories(),
+            "the system refused the library folders"
+        );
     }
 }
