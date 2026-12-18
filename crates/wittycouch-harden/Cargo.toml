@@ -1,0 +1,21 @@
+[package]
+name = "wittycouch-harden"
+description = "What the wittycouch-host program gives up before it connects to anything, on Linux and on Windows"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1", default-features = false, features = ["process", "thread", "std"] }
+landlock = "0.4"
+
+# Not the workspace's lints: the one call each system needs that Rust cannot make safely is on
+# Windows, in one module that says so. Everything else here, and the whole of the library, forbids it.
+[lints.rust]
+unsafe_code = "deny"

@@ -440,6 +440,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "wittycouch-harden"
+version = "0.5.0"
+dependencies = [
+ "landlock",
+ "rustix",
+]
+
+[[package]]
 name = "wittycouch-host"
 version = "0.5.0"
 dependencies = [
@@ -447,7 +455,6 @@ dependencies = [
  "aes-gcm",
  "bytes",
  "cbc",
- "landlock",
- "rustix",
  "tokio",
+ "wittycouch-harden",
 ]

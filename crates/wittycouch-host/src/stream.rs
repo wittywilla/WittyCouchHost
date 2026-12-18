@@ -721,3 +721,44 @@ async fn input_task(
         }
     }
 }
+
+#[cfg(test)]
+mod loss_tests {
+    use super::*;
+
+    /// Plays a stream through the tracker, a step a little over a second: how many frames came
+    /// and how many of them arrived whole. What it says, in order.
+    fn play(steps: &[(u32, u32)]) -> Vec<bool> {
+        let mut t = LossTracker::new();
+        let t0 = Instant::now();
+        let mut said = Vec::new();
+        let mut frame = 0u32;
+        for (i, (frames, whole)) in steps.iter().enumerate() {
+            frame += frames;
+            for _ in 0..*whole {
+                t.good_frame();
+            }
+            let now = t0 + Duration::from_millis(1_050 * i as u64);
+            if let Some(poor) = t.saw_frame(frame, now) {
+                said.push(poor);
+            }
+        }
+        said
+    }
+
+    /// CHO-011: the "status" event. A connection that loses most of its frames turns poor once,
+    /// and recovers once when frames come whole again; a clean one, or one losing a tenth, says
+    /// nothing at all.
+    #[test]
+    fn a_poor_connection_is_told_once_and_so_is_its_recovery() {
+        let clean = vec![(10, 10); 30];
+        assert_eq!(play(&clean), Vec::<bool>::new(), "a clean stream says nothing");
+        assert_eq!(play(&vec![(10, 9); 30]), Vec::<bool>::new(), "a tenth lost is not worth a word");
+        let mut bad = vec![(10, 10); 6];
+        bad.extend(vec![(10, 3); 12]);
+        assert_eq!(play(&bad), [true], "poor, once");
+        let mut mended = bad.clone();
+        mended.extend(vec![(10, 10); 12]);
+        assert_eq!(play(&mended), [true, false], "poor, then recovered");
+    }
+}

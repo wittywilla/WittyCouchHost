@@ -1,0 +1,69 @@
+# A version tag builds every platform with the same script CI runs, with the complete source GPL-3.0
+# section 6 says has to be offered beside it, and publishes them together. Nothing here runs unless
+# someone pushes a tag.
+name: release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { target: windows-x64, runner: windows-2025, triple: x86_64-pc-windows-msvc }
+          - { target: linux-x64, runner: ubuntu-24.04, triple: x86_64-unknown-linux-musl }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm, triple: aarch64-unknown-linux-musl }
+          - { target: macos-x64, runner: macos-15-intel, triple: x86_64-apple-darwin }
+          - { target: macos-arm64, runner: macos-15, triple: aarch64-apple-darwin }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.triple }} && rustup default stable
+      - shell: bash
+        run: sh scripts/build.sh "${{ matrix.target }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.target }}
+          path: dist/wittycouch-host-${{ matrix.target }}*
+          if-no-files-found: error
+
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: |
+          mkdir -p "$RUNNER_TEMP/source"
+          sh scripts/source-archive.sh "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/source/wittycouch-host-${GITHUB_REF_NAME#v}-source.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source
+          path: ${{ runner.temp }}/source/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: [build, source]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: files
+          merge-multiple: true
+      - name: Checksums, then the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd files
+          sha256sum * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "Programs for each system, the complete source they were built from, and their checksums." *

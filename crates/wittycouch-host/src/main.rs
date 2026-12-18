@@ -3,7 +3,6 @@
 //! protocol of PROTOCOL.md. A Start message, then frames out and input in,
 //! until stdin closes.
 
-mod hardening;
 
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -153,7 +152,7 @@ fn main() -> ExitCode {
         println!("{}", version_line(VERSION));
         return ExitCode::SUCCESS;
     }
-    hardening::apply();
+    wittycouch_harden::apply();
     let rt = match tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
