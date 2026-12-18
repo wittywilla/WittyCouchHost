@@ -16,7 +16,7 @@ stdin and stdout. This page says what was ported, which test proves each row of 
 | Video: reassembly, Reed-Solomon recovery, depacketising | `src/video.rs`, `src/fec.rs` |
 | Audio: reorder, parity recovery, decryption | `src/audio.rs` |
 | Input packets | `src/input.rs` |
-| Linux hardening | `src/hardening.rs` |
+| Hardening (Linux and Windows) | `crates/wittycouch-harden` |
 
 The library API in short:
 
@@ -46,20 +46,20 @@ single-threaded runtime.
 | CHO-008 | Text | `tests/input_bytes.rs::text_packets`; `src/protocol.rs::input_sizes_are_checked` (the 256-byte limit) | done |
 | CHO-009 | Key frame request | `tests/stream.rs::start_frames_input_and_terminate`; `tests/binary.rs` | done |
 | CHO-010 | Quit | `tests/binary.rs::a_message_of_exactly_one_mebibyte_is_taken` (ends with Quit), `closing_stdin_stops_the_stream` | done |
-| CHO-011 | Event messages | `tests/binary.rs::says_hello_first_and_ends_when_stdin_closes`, `a_whole_stream_through_the_program`, `a_bad_start_fails_with_exit_code_1`; `tests/stream.rs` (`Failed`, `Terminated`, `NO_VIDEO_TRAFFIC`). The `status` (poor) event is built but **no test drives it** | partial |
+| CHO-011 | Event messages | `tests/binary.rs::says_hello_first_and_ends_when_stdin_closes`, `a_whole_stream_through_the_program`, `a_bad_start_fails_with_exit_code_1`; `tests/stream.rs` (`Failed`, `Terminated`, `NO_VIDEO_TRAFFIC`); `protocol::tests::events_are_told_exactly` (every event's words, `status` poor and recovered included); `stream::loss_tests::a_poor_connection_is_told_once_and_so_is_its_recovery` (the tracker that makes the `status` event: poor once, recovered once, a clean stream or a tenth lost says nothing) | done |
 | CHO-012 | Video message | `tests/binary.rs::a_whole_stream_through_the_program`; `tests/stream.rs::start_frames_input_and_terminate` (three frames, packets dropped, recovered bit for bit); `tests/fec.rs` | done |
 | CHO-013 | Audio message | `tests/binary.rs`, `tests/stream.rs` (encrypted, with parity recovery) | done |
 | CHO-014 | Rumble message | `tests/binary.rs`, `tests/stream.rs` | done |
 | CHO-015 | Log on stderr only with `WITTYCOUCH_HOST_LOG` | `tests/binary.rs::logs_only_when_asked` | done |
-| CHO-016 | Linux sandbox | `src/hardening.rs`: parent-death signal, no new privileges, no core or file-size limit, Landlock that forbids all file access. **Compiled for Linux (musl) but never run on Linux** | partial |
-| CHO-017 | Windows hardening and binary stdio | Binary stdio is how Rust's standard streams work. The C runtime is linked statically (`.cargo/config.toml`), so only DLLs that are part of Windows are needed. `SetErrorMode` and `SetDefaultDllDirectories` are **not** called: they need `unsafe`, which this crate forbids. No test | partial |
+| CHO-016 | Linux sandbox | `crates/wittycouch-harden/src/linux.rs`: parent-death signal, no new privileges, no core or file-size limit, Landlock that forbids all file access. `crates/wittycouch-harden/tests/linux.rs::the_program_gives_up_what_it_says_it_does` runs a copy of the test program that hardens itself and reads back `NoNewPrivs`, the two limits, the death signal and an `open` that must fail (checked when the kernel lists Landlock). Run on Linux (WSL) | done |
+| CHO-017 | Windows hardening and binary stdio | `crates/wittycouch-harden/src/windows.rs` (the one module of the repo that allows `unsafe`, in a crate of its own so the library keeps forbidding it): `SetErrorMode` (no box for a crash, critical error or unopenable file) and `SetDefaultDllDirectories` (system folder only). `a_crash_shows_no_box_and_libraries_come_from_the_system_only` runs natively on Windows. Binary stdio is how Rust's standard streams work, and every `tests/binary.rs` test pushes bytes such as 0x0A and 0x1A through the pipes on all three systems in CI. The C runtime is linked statically (`.cargo/config.toml`) | done |
 | CHO-018 | 1 MiB input limit | `tests/binary.rs::a_message_over_one_mebibyte_is_refused`, `a_message_of_exactly_one_mebibyte_is_taken` | done |
-| CHO-019 | Build targets | `scripts/build.sh` and `.github/workflows/release.yml`: windows-x64, linux-x64 and linux-arm64 (static musl), macos-x64, macos-arm64. Built on this Mac (macos-arm64) and cross-checked with `cargo check` for Linux musl and Windows only; the other targets are built by the workflow, which has not run | partial |
+| CHO-019 | Build targets | `scripts/build.sh`; the `targets` job of `rust.yml` builds windows-x64, linux-x64 and linux-arm64 (static musl), macos-x64 and macos-arm64 on a runner of each kind, runs `--version` and checks it against `Cargo.toml`. **The macOS targets are kept, as the Go version built them**: the library runs on macOS servers, and dropping them would have left the first macOS user the one to find a break. `release.yml` builds the same five on a version tag | done (the CI run is the proof) |
 | CHO-020 | Crypto library choice | Gone by design: AES-GCM and AES-CBC come from the RustCrypto crates, with no build-time choice and no C library | done (removed) |
 | CHO-021 | Pinned dependencies | `Cargo.lock`, and `--locked` in every build | done |
-| CHO-022 | Source archive | `scripts/source-archive.sh` vendors every crate with `cargo vendor`; the release workflow builds from the archive offline. The vendoring and the offline build were tried by hand; the script itself needs GNU tar and was not run on this Mac | partial |
+| CHO-022 | Source archive | `scripts/source-archive.sh` vendors every crate with `cargo vendor` (now picks `gtar` when `tar` is not GNU, and says so when neither is). The `source` job of `rust.yml` makes the archive, checks it holds the vendored crates, the build script and the licence and no `.git`, unpacks it and builds from it offline. Run by hand on Linux too: 23 vendored crates found | done (the CI run is the proof) |
 | CHO-023 | Windows threads for the crypto library | Gone: nothing is left to wrap | done (removed) |
-| CHO-024 | CI, release, tag and withdraw workflows | `rust.yml` (fmt, clippy, test on ubuntu, macos, windows) is new; `release.yml` builds with cargo; `ci.yml`, `tag.yml`, `withdraw.yml`, `nightly.yml` are untouched. **No workflow has run** | partial |
+| CHO-024 | CI, release, tag and withdraw workflows | `rust.yml` (fmt, clippy, test on ubuntu, macos, windows; the five targets; the source archive) and `release.yml` (on a version tag: the five programs, the source and `SHA256SUMS` as a GitHub release). The module store's `ci.yml`, `tag.yml`, `withdraw.yml` and `nightly.yml` have no use for a library that is not a module (CHO-025) and are gone | done (rust.yml has run; release.yml has not and will not until a tag is pushed) |
 | CHO-025 | Module manifest | Dropped on purpose: WittyCouchHost is no longer a module. WittyCouch and WittyRigs link `wittycouch_host` as a library (pinned by revision), so there is no separate program to install, theme or release. `module.json`, `integration.json`, `sdui.json` and the module-store workflows (ci, tag, nightly, withdraw, release) are removed; `rust.yml` checks it on three systems | done (removed) |
 
 Other proofs behind the rows:
