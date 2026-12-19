@@ -125,7 +125,7 @@ Other proofs behind the rows:
 - **`Event::Audio` of zero length means a lost packet** (the decoder should conceal it). The program
   leaves those out of the protocol, as the C did.
 - **An oversized message ends the program** with exit code 0, as the C did.
-- **Release profile** `opt-level = "s"`, LTO, one codegen unit, `strip`, `panic = "abort"`.
+- **Release profile** LTO, one codegen unit, `strip`, `panic = "abort"`.
 - **ci.yml stays as module-kit made it** (it checks the manifest and `needs-bump`), and Rust checks are in
   a new `rust.yml`, so regenerating `ci.yml` cannot remove them. Note that `needs-bump` will ask for a new
   `module.json` version for this change.
