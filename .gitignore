@@ -6,3 +6,5 @@ go.work.sum
 node_modules/
 .claude/
 .dev-modules
+target/
+vendor/

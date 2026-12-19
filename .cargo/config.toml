@@ -1,0 +1,4 @@
+# On Windows the C runtime is built in, so the program needs no Visual C++ redistributable: only
+# DLLs that are part of Windows. (Linux releases are static musl; macOS links only the system.)
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
