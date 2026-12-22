@@ -10,7 +10,7 @@ The program ends when stdin closes.
 
 | Type | Name | Body |
 |---|---|---|
-| 64 | Start | `key=value` lines: `address`, `appversion`, `gfeversion`, `rtsp`, `scm`, `width`, `height`, `fps`, `bitrate` (kbps), `packetsize`, `remote` (0 or 1), `formats` (a mask of Moonlight's video formats, 1 being H.264), `rikey` and `riiv` (32 hex characters each). Comes first, once |
+| 64 | Start | `key=value` lines: `address`, `appversion`, `gfeversion`, `rtsp`, `scm`, `width`, `height`, `fps`, `bitrate` (kbps), `packetsize`, `remote` (0 or 1), `formats` (a mask of the protocol's video formats, 1 being H.264), `rikey` and `riiv` (32 hex characters each). Comes first, once |
 | 65 | Controller | u8 controller, u8 reserved, u16 active controllers mask, u32 buttons, u8 left trigger, u8 right trigger, then i16 left X, left Y, right X, right Y. 18 bytes |
 | 66 | Mouse move | i16 dx, i16 dy |
 | 67 | Mouse button | u8 action (7 press, 8 release), u8 button (1 left, 2 middle, 3 right, 4 and 5 side) |

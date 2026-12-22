@@ -1,0 +1,107 @@
+# Format, lints and
+# tests on every system the library runs on.
+name: rust
+on:
+  push:
+    branches: [nightly, alpha, rust-0.10]
+  pull_request:
+    branches: [main, alpha, nightly]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust, at least the version Cargo.toml asks for
+        run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy && rustup default stable
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lints
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --locked
+
+  # CHO-019: every platform the program has always been built for, with the script a release uses,
+  # and each run where it can be: the file has to start and say what it is.
+  targets:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: windows-x64, runner: windows-2025, triple: x86_64-pc-windows-msvc, ext: .exe }
+          - { target: linux-x64, runner: ubuntu-24.04, triple: x86_64-unknown-linux-musl, ext: '' }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm, triple: aarch64-unknown-linux-musl, ext: '' }
+          - { target: macos-x64, runner: macos-15-intel, triple: x86_64-apple-darwin, ext: '' }
+          - { target: macos-arm64, runner: macos-15, triple: aarch64-apple-darwin, ext: '' }
+    runs-on: ${{ matrix.runner }}
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust, with the standard library of the target
+        run: rustup toolchain install stable --profile minimal --target ${{ matrix.triple }} && rustup default stable
+      - name: Build it with the release script
+        shell: bash
+        run: sh scripts/build.sh "$TARGET"
+      - name: It has to run, and say what it is
+        shell: bash
+        run: |
+          want="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          got="$("dist/wittycouch-host-$TARGET${{ matrix.ext }}" --version)"
+          echo "$got"
+          case "$got" in "wittycouch-host $want protocol "*) ;; *) echo "Cargo.toml says $want"; exit 1 ;; esac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.target }}
+          path: dist/wittycouch-host-${{ matrix.target }}*
+          if-no-files-found: error
+
+  # CHO-022: everything a binary was built from, and proof that it is enough: it builds from the
+  # archive alone, with no git folder and no network for anything to be fetched with.
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust, with the standard library of Linux musl
+        run: rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl && rustup default stable
+      - name: Make the source archive
+        run: |
+          ver="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          mkdir -p "$RUNNER_TEMP/source"
+          sh scripts/source-archive.sh "$ver" "$RUNNER_TEMP/source/wittycouch-host-$ver-source.tar.gz"
+      - name: It holds the dependencies and no git folder
+        run: |
+          list="$(tar -tzf "$RUNNER_TEMP"/source/*.tar.gz)"
+          echo "$list" | grep -q '/vendor/aes-gcm' || { echo "no vendored aes-gcm"; exit 1; }
+          echo "$list" | grep -q '/scripts/build.sh' || { echo "no build script"; exit 1; }
+          echo "$list" | grep -q '/LICENSE' || { echo "no licence"; exit 1; }
+          if echo "$list" | grep -q '/\.git/'; then echo "a git folder is in it"; exit 1; fi
+      - name: Build from it, offline
+        run: |
+          mkdir "$RUNNER_TEMP/unpacked"
+          tar -xzf "$RUNNER_TEMP"/source/*.tar.gz -C "$RUNNER_TEMP/unpacked"
+          cd "$RUNNER_TEMP"/unpacked/*
+          sh scripts/build.sh linux-x64
+          dist/wittycouch-host-linux-x64 --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source
+          path: ${{ runner.temp }}/source/*.tar.gz
+          if-no-files-found: error
