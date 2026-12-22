@@ -15,6 +15,9 @@ path = "src/lib.rs"
 rustix = { version = "1", default-features = false, features = ["process", "thread", "std"] }
 landlock = "0.4"
 
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Diagnostics_Debug", "Win32_System_LibraryLoader"] }
+
 # Not the workspace's lints: the one call each system needs that Rust cannot make safely is on
 # Windows, in one module that says so. Everything else here, and the whole of the library, forbids it.
 [lints.rust]

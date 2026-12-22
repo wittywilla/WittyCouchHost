@@ -5,6 +5,7 @@ What changed in WittyCouchHost, newest first. What changed before it had a repos
 
 ## Unreleased
 
+- On Windows the program turns off the system's error boxes and looks for libraries in the system folder only, through the `windows-sys` crate.
 - **Rewritten in Rust.** The C program is gone: the client side of the game-stream protocol is now a Rust library (`crates/wittycouch-host`) with `Stream::start`, `Stream::send` and `Stream::stop`, and the `wittycouch-host` program is a thin layer over it, speaking the same protocol 1. WittyCouch and WittyRigs can link the library instead of starting the program. Builds are `cargo`, the source archive carries every crate, and CI runs format, lints and tests on Linux, macOS and Windows. Not yet tried against a real host PC: see `docs/RUST-PORT.md`.
 
 ## 0.5.0

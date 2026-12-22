@@ -52,7 +52,7 @@ single-threaded runtime.
 | CHO-014 | Rumble message | `tests/binary.rs`, `tests/stream.rs` | done |
 | CHO-015 | Log on stderr only with `WITTYCOUCH_HOST_LOG` | `tests/binary.rs::logs_only_when_asked` | done |
 | CHO-016 | Linux sandbox | `crates/wittycouch-harden/src/linux.rs`: parent-death signal, no new privileges, no core or file-size limit, Landlock that forbids all file access. `crates/wittycouch-harden/tests/linux.rs::the_program_gives_up_what_it_says_it_does` runs a copy of the test program that hardens itself and reads back `NoNewPrivs`, the two limits, the death signal and an `open` that must fail (checked when the kernel lists Landlock). Run on Linux (WSL) | done |
-| CHO-017 | Windows hardening and binary stdio | `crates/wittycouch-harden/src/windows.rs` (the one module of the repo that allows `unsafe`, in a crate of its own so the library keeps forbidding it): `SetErrorMode` (no box for a crash, critical error or unopenable file) and `SetDefaultDllDirectories` (system folder only). `a_crash_shows_no_box_and_libraries_come_from_the_system_only` runs natively on Windows. Binary stdio is how Rust's standard streams work, and every `tests/binary.rs` test pushes bytes such as 0x0A and 0x1A through the pipes on all three systems in CI. The C runtime is linked statically (`.cargo/config.toml`) | done |
+| CHO-017 | Windows hardening and binary stdio | `crates/wittycouch-harden/src/windows.rs` (the one module of the repo that allows `unsafe`, in a crate of its own so the library keeps forbidding it): `SetErrorMode` (no box for a crash, critical error or unopenable file) and `SetDefaultDllDirectories` (system folder only), both through `windows-sys`. `a_crash_shows_no_box_and_libraries_come_from_the_system_only` runs natively on Windows. Binary stdio is how Rust's standard streams work, and every `tests/binary.rs` test pushes bytes such as 0x0A and 0x1A through the pipes on all three systems in CI. The C runtime is linked statically (`.cargo/config.toml`) | done |
 | CHO-018 | 1 MiB input limit | `tests/binary.rs::a_message_over_one_mebibyte_is_refused`, `a_message_of_exactly_one_mebibyte_is_taken` | done |
 | CHO-019 | Build targets | `scripts/build.sh`; the `targets` job of `rust.yml` builds windows-x64, linux-x64 and linux-arm64 (static musl), macos-x64 and macos-arm64 on a runner of each kind, runs `--version` and checks it against `Cargo.toml`. **The macOS targets are kept, as the Go version built them**: the library runs on macOS servers, and dropping them would have left the first macOS user the one to find a break. `release.yml` builds the same five on a version tag | done (the CI run is the proof) |
 | CHO-020 | Crypto library choice | Gone by design: AES-GCM and AES-CBC come from the RustCrypto crates, with no build-time choice and no C library | done (removed) |
@@ -138,6 +138,7 @@ Other proofs behind the rows:
   on Windows: not the tests, not the binary. `rust.yml` runs fmt, clippy and the tests there, and
   `release.yml` runs `--version` on the built file.
 - stdin and stdout are binary there (Rust's own streams do no translation).
-- Not done on Windows: `SetErrorMode` (no crash dialogs) and `SetDefaultDllDirectories`, as above. The
-  server still runs the program at low integrity.
+- At the start of the program `SetErrorMode` (no crash dialogs) and `SetDefaultDllDirectories` are
+  called through `windows-sys` (`crates/wittycouch-harden`). The server still runs the program at low
+  integrity.
 - `scripts/build.sh` and `scripts/source-archive.sh` are POSIX shell: on Windows run them from Git Bash.
