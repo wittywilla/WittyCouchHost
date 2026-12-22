@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.triple }} && rustup default stable
+      - run: rustup toolchain install 1.100.1 --profile minimal --target ${{ matrix.triple }} && rustup default 1.100.1
       - shell: bash
         run: sh scripts/build.sh "${{ matrix.target }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1
       - run: |
           mkdir -p "$RUNNER_TEMP/source"
           sh scripts/source-archive.sh "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/source/wittycouch-host-${GITHUB_REF_NAME#v}-source.tar.gz"
