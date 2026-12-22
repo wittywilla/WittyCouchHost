@@ -1,0 +1,31 @@
+[package]
+name = "wittycouch-host"
+description = "The client side of the game-stream protocol, and the wittycouch-host program that carries it over stdin and stdout"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "wittycouch_host"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wittycouch-host"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1", default-features = false, features = ["rt", "net", "time", "sync", "macros", "io-util", "io-std"] }
+bytes = "1"
+aes-gcm = "0.11.1"
+aes = "0.9.4"
+cbc = "0.2.1"
+wittycouch-harden = { path = "../wittycouch-harden" }
+
+[dev-dependencies]
+tokio = { version = "1", default-features = false, features = ["rt", "net", "time", "sync", "macros", "io-util", "test-util", "process"] }
+
+[lints]
+workspace = true
