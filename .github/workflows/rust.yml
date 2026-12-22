@@ -26,7 +26,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Rust, at least the version Cargo.toml asks for
-        run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy && rustup default stable
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy && rustup default 1.100.1
       - name: Format
         run: cargo fmt --all --check
       - name: Lints
@@ -54,7 +54,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Rust, with the standard library of the target
-        run: rustup toolchain install stable --profile minimal --target ${{ matrix.triple }} && rustup default stable
+        run: rustup toolchain install 1.100.1 --profile minimal --target ${{ matrix.triple }} && rustup default 1.100.1
       - name: Build it with the release script
         shell: bash
         run: sh scripts/build.sh "$TARGET"
@@ -80,7 +80,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Rust, with the standard library of Linux musl
-        run: rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl && rustup default stable
+        run: rustup toolchain install 1.100.1 --profile minimal --target x86_64-unknown-linux-musl && rustup default 1.100.1
       - name: Make the source archive
         run: |
           ver="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
