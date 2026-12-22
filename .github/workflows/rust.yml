@@ -3,8 +3,9 @@
 name: rust
 on:
   push:
-    branches: [testing, nightly, alpha, rust-0.10]
+    branches: [nightly, alpha, rust-0.10]
   pull_request:
+    branches: [main, alpha, nightly]
   workflow_dispatch:
 
 permissions:
